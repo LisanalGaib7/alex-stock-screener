@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="build" content="20261226T150016">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Alex Stock Screener</title>
+<link rel="stylesheet" href="style.css?v=20261226T150016">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <b>Alex Stock Screener</b>
+  <div class="tabs" role="tablist" aria-label="화면">
+    <button role="tab" data-tab="today" aria-selected="true">오늘</button>
+    <button role="tab" data-tab="watch" aria-selected="false">관심 종목</button>
+    <button role="tab" data-tab="all" aria-selected="false">전체 후보</button>
+    <button role="tab" data-tab="market" aria-selected="false">시장</button>
+  </div>
+  <span class="date" id="asof"></span>
+</header>
+<p class="dqban" id="dqBan" role="status" hidden></p>
+<main class="cols" id="cols">
+<div class="list">
+
+<section role="tabpanel" aria-label="오늘" data-panel="today">
+  <div class="pn">
+  <div class="lead"><h1 id="todayH"></h1><div class="mk" id="todayMk" role="group" aria-label="시장으로 거르기"></div><span id="todaySec"></span></div>
+  <div id="todayList"></div></div>
+  <details class="help"><summary>용어</summary><dl class="defs">
+    <dt>그림</dt><dd>굵은 막대가 종가, 왼쪽 끝이 손절, 세로선이 피벗, 색칠한 칸이 매수 구간입니다. 손절 폭이 한도를 넘으면 선이 빨갛습니다.</dd>
+    <dt>약한 돌파</dt><dd>피벗은 넘었지만 돌파일 거래량이 50일 평균의 <span class="volMult"></span>배에 못 미친 종목.</dd>
+    <dt>손절 폭</dt><dd>관찰, 형성 종목은 피벗에서 살 때, 돌파한 종목은 지금 살 때 기준. 돌파 뒤 피벗 아래로 밀리면 다시 피벗 기준.</dd></dl></details>
+</section>
+
+<section role="tabpanel" aria-label="관심 종목" data-panel="watch" hidden>
+  <div class="pn">
+  <div class="lead"><h1 id="watchH"></h1><span id="watchGrp"></span></div>
+  <div class="add" id="add"><input type="search" id="addQ" role="combobox" aria-expanded="false" aria-controls="addL" aria-autocomplete="list" autocomplete="off" aria-label="관심 종목 추가" placeholder="종목명이나 코드로 추가"><div id="addL" role="listbox" aria-label="검색 결과" hidden></div></div>
+  <div id="watchList"></div></div>
+  <div class="pn"><h2 class="ph">알림 기록</h2><div id="watchEvents"></div></div>
+  <details class="help"><summary>용어</summary><dl class="defs" id="watchDefs"></dl></details>
+</section>
+
+<section role="tabpanel" aria-label="전체 후보" data-panel="all" hidden>
+  <div class="pn">
+  <div class="lead"><h1 id="allH"></h1><div class="mk" id="allMk" role="group" aria-label="시장으로 거르기"></div></div>
+  <div class="flt">
+    <span id="allSec"></span>
+    <label>상태 <select id="fSt"></select></label>
+    <label>재무 <select id="fGr"><option value="">전체</option><option value="A+">A+</option><option value="A">A 이상</option><option value="B">B 이상</option><option value="C">C 이상</option></select></label>
+    <label id="fRsL">RS <input type="number" id="fRs" inputmode="numeric"> 이상</label>
+    <label id="fRkL">손절 폭 <input type="number" id="fRk" step="0.5" inputmode="decimal">% 이하</label>
+    <label class="mob-only">정렬 <select id="fSort"></select></label>
+    <button id="reset">기본값</button><button id="csv">CSV</button>
+  </div>
+  <div id="allList"></div></div>
+  <details class="help"><summary>후보 기준과 설정값</summary>
+    <p>템플릿 조건 중 RS를 뺀 7개를 통과하고 RS가 최소값 이상인 종목입니다. 손절 폭은 피벗이 있는 종목에만 적용합니다. 아래 값은 설정 파일에서 바꾸며 다음 배치부터 반영됩니다.</p>
+    <div class="params" id="params"></div></details>
+</section>
+
+<section role="tabpanel" aria-label="시장" data-panel="market" hidden>
+  <div class="lead mkl"><h1 id="mktH"></h1><span class="seg" id="brRng" role="group" aria-label="기간"><button data-m="3">3개월</button><button data-m="6">6개월</button><button data-m="12">1년</button><button data-m="0" aria-pressed="true">전체</button></span></div>
+  <div id="ix"></div><p class="note" id="ixT"></p>
+  <div class="mcols"><div class="pn">
+    <h2 class="ph">52주 신고가와 신저가</h2>
+    <div id="br"></div>
+    <p class="note">그날 고가나 저가가 최근 252봉의 최고나 최저와 같은 종목 수입니다. 252봉 중 95% 이상 거래한 종목만 셉니다.</p>
+  </div><div class="pn" id="mkt"></div></div>
+</section>
+</div>
+
+<section class="det" id="detail" aria-label="종목 상세">
+  <div class="mnav"><button id="navBack">목록으로</button><span><button id="navPrev">이전</button><button id="navNext">다음</button></span></div>
+  <div class="dt" id="dhead"></div>
+  <p class="why" id="dwhy"></p>
+  <div class="chbar" id="vwBar" hidden><span class="seg" id="vw" role="group" aria-label="화면 종류"><button data-vw="lv">차트</button><button data-vw="fs">실적</button><button data-vw="val">밸류</button></span><span class="seg" id="lvTf" role="group" aria-label="봉 종류"><button data-tf="D">일봉</button><button data-tf="W">주봉</button><button data-tf="M">월봉</button></span><span class="seg" id="lvRng" role="group" aria-label="차트 기간"></span><button type="button" id="bigBtn" title="Esc로 돌아오기"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-open" d="M9.5 2.5h4v4M13.5 2.5l-5 5M6.5 13.5h-4v-4M2.5 13.5l5-5"/><path class="i-close" d="M13 7H9V3M9 7l4.5-4.5M3 9h4v4M7 9l-4.5 4.5"/></svg><span>크게 보기</span></button></div>
+  <p class="empty" id="dEmpty" hidden></p>
+  <div id="lvv" hidden>
+    <div class="pn" id="pCh"><div id="ctl"></div><div id="tlTxt"></div>
+    <div id="lvTip"></div>
+    <div id="dwBar" hidden></div><div id="dwRow" role="group" aria-label="그린 것 관리" hidden></div><div class="lvw"><div id="tlRow" role="group" aria-label="추세선과 이평선"></div><div id="lvCh"></div></div></div>
+    <div class="pn" id="pKv"><h2 class="ph">가격 기준</h2><dl class="kv" id="lvKv"></dl></div>
+    <div class="pn" id="pMkt"><h2 class="ph" id="pMktT">시장 상황</h2><div id="lvMkt" hidden></div></div>
+    <div class="pn" id="pPlan"><h2 class="ph">매수 방식 <span>일봉 기준</span></h2><table class="plan"><thead><tr><th><span class="sr">매수 방식</span></th><th>매수</th><th>손절</th><th>목표</th><th>손절 폭</th><th>손익비</th></tr></thead><tbody id="lvPlan"></tbody></table>
+    <div class="own" id="own" hidden><label>내 매수가 <input id="ownIn" inputmode="decimal" autocomplete="off" placeholder="입력"></label><span class="mut" id="ownT"></span></div></div>
+    <div class="pn" id="pRef"><h2 class="ph">RSI와 추세선</h2><ul class="memo" id="lvMemo"></ul></div>
+  <div id="info">
+    <div class="pn" id="pDkv"><h2 class="ph" id="pDkvT">매수 기준</h2><dl class="kv" id="dkv"></dl><ul class="memo" id="dmemo" aria-label="셋업 요약"></ul></div>
+    <div class="pn" id="pTr"><h2 class="ph">추세</h2><dl class="kv k1" id="trKv"></dl><details id="tcard"><summary>템플릿 조건 8개 보기</summary><div class="cond" id="tc"></div></details></div>
+    <div class="pn" id="pFin"><h2 class="ph">재무</h2><dl class="kv k1" id="finKv"></dl><p class="fund" id="dfund"></p></div>
+    <div class="pn" id="pLog"><h2 class="ph">기록</h2><dl class="kv k1" id="logKv"></dl></div>
+  </div>
+  <section class="pn" id="qcard"><h2 class="ph">분기 실적 <span id="qtag"></span></h2><div id="fq"></div><div id="qev"></div>
+    <details class="help" id="evBox" hidden><summary id="evSum"></summary><div id="evList"></div></details></section>
+    <details class="help" id="lvHelp"><summary>차트 읽는 법</summary><dl class="defs" id="lvDefs"></dl></details>
+  </div>
+  <div id="vlv" hidden></div>
+  <div id="fsv" hidden><div id="fsg"></div></div>
+</section>
+</main>
+<footer>투자 자문이 아닙니다. 규칙은 2차 자료 기반이고 본인 전용입니다. <span id="built"></span></footer>
+</div>
+
+<dialog id="brdlg" aria-labelledby="brdTitle"><div class="dlg">
+  <div class="dh"><b id="brdTitle"></b><span class="mk" id="brdRng" role="group" aria-label="기간"><button data-m="3">3개월</button><button data-m="6">6개월</button><button data-m="12">1년</button><button data-m="0" aria-pressed="true">전체</button></span><button class="close" id="brdClose">닫기</button></div>
+  <div id="brBig" role="img"></div>
+  <p class="note">가로로 끌면 확대, 두 번 누르면 원래대로 돌아갑니다.</p>
+</div></dialog>
+
+<dialog id="qdlg" aria-labelledby="qdTitle"><div class="dlg">
+  <div class="dh"><b id="qdTitle"></b><span class="mut" id="qdHead"></span><button class="close" id="qdClose">닫기</button></div>
+  <div id="qdChart"></div>
+  <p class="mut" id="qdLeg"></p>
+  <div class="tblw"><table id="qdTable"></table></div>
+  <div id="qdNote"></div>
+</div></dialog>
+
+<div class="secpop" id="secPop" hidden></div>
+<script src="plotly.min.js?v=20261226T150016"></script>
+<script src="app.js?v=20261226T150016"></script>
+<script src="results.js?v=20261226T150016"></script>
+<script src="chart.js?v=20261226T150016"></script>
+<script src="value.js?v=20261226T150016"></script>
+<script src="draw.js?v=20261226T150016"></script>
+</body>
+</html>
